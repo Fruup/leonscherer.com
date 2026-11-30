@@ -1,0 +1,2 @@
+# Redirect root to /music at the edge so it never invokes the SSR function
+/  /music  308!
