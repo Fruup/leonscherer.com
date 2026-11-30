@@ -1,0 +1,179 @@
+@font-face {
+	font-family: 'Raleway';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('../assets/Raleway.ttf') format('truetype');
+}
+
+:root {
+	color-scheme: light dark;
+
+	/* palette */
+	--bg: light-dark(#fafaf9, #0f0f11);
+	--surface: light-dark(#ffffff, #18181b);
+	--surface-2: light-dark(#f4f4f5, #232327);
+	--surface-glass: light-dark(rgb(255 255 255 / 0.72), rgb(24 24 27 / 0.72));
+	--text: light-dark(#18181b, #f4f4f5);
+	--muted: light-dark(#6b6b74, #a1a1aa);
+	--border: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.09));
+	--border-strong: light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.18));
+
+	--accent: hsl(36 100% 50%);
+	--accent-hover: hsl(32 100% 46%);
+	--accent-soft: light-dark(hsl(39 100% 50% / 0.14), hsl(39 100% 50% / 0.16));
+	--accent-text: light-dark(hsl(30 100% 33%), hsl(39 100% 62%));
+	--on-accent: #1c1300;
+
+	--success: light-dark(#15803d, #4ade80);
+	--danger: light-dark(#b91c1c, #f87171);
+
+	/* shape & depth */
+	--radius-sm: 8px;
+	--radius: 14px;
+	--radius-lg: 22px;
+	--shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.04);
+	--shadow: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06);
+	--shadow-lg: 0 20px 40px -12px rgb(0 0 0 / 0.25), 0 8px 16px -8px rgb(0 0 0 / 0.12);
+
+	/* type */
+	--font: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+	--font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+	/* layout */
+	--content-width: 1100px;
+	--prose-width: 68ch;
+	--header-height: 64px;
+	--player-space: 120px;
+	--gutter: clamp(1rem, 4vw, 2rem);
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--header-height) + 1rem);
+}
+
+body {
+	margin: 0;
+	min-height: 100dvh;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font);
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	font-feature-settings: 'lnum' 1;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	overflow-x: hidden;
+}
+
+::selection {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.15;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+img,
+svg {
+	display: block;
+	max-width: 100%;
+}
+
+a {
+	color: inherit;
+	text-decoration-line: underline;
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+	transition:
+		color 150ms ease,
+		text-decoration-thickness 150ms ease;
+
+	&:hover {
+		color: var(--accent-text);
+		text-decoration-thickness: 3px;
+	}
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: none;
+	padding: 0;
+	cursor: pointer;
+}
+
+input,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* page transitions (View Transitions API, see +layout.svelte) */
+::view-transition-old(main) {
+	animation: 150ms ease-in both vt-fade-out;
+}
+
+::view-transition-new(main) {
+	animation: 300ms var(--ease-out) 50ms both vt-fade-in;
+}
+
+@keyframes vt-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after,
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation-duration: 0.01ms !important;
+		animation-delay: 0ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

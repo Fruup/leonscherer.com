@@ -1,153 +1,152 @@
 <script lang="ts">
-	import InputField from '$lib/components/InputField.svelte'
-	import Page from '$lib/components/Page.svelte'
+	import InputField from '#lib/components/InputField.svelte'
+	import Page from '#lib/components/Page.svelte'
 	import { onMount } from 'svelte'
 
+	const storageKey = 'contactForm'
+
+	let mail = $state('')
+	let message = $state('')
+	let status = $state<{ kind: 'success' | 'error'; text: string } | null>(null)
+	let sending = $state(false)
+
+	// keep drafts around when navigating away
 	onMount(() => {
-		const storedValues = localStorage.getItem('contactForm')
-		if (storedValues) {
-			const parsed = JSON.parse(storedValues)
-			message = parsed.message ?? ''
+		const stored = localStorage.getItem(storageKey)
+		if (stored) {
+			const parsed = JSON.parse(stored)
 			mail = parsed.mail ?? ''
+			message = parsed.message ?? ''
 		}
 
-		return () => {
-			localStorage.setItem(
-				'contactForm',
-				JSON.stringify({
-					mail,
-					message,
-				}),
-			)
-		}
+		return () => localStorage.setItem(storageKey, JSON.stringify({ mail, message }))
 	})
 
-	const handleError = () => {
-		status = 'Something went wrong...'
-		success = false
-	}
-
-	const handleResponse = (res: Response) => {
-		if (res.status != 200) handleError()
-		else {
-			status = 'Thank you for the message!'
-			success = true
-		}
-	}
-
-	const handleSubmit = (e: Event) => {
+	const onsubmit = async (e: SubmitEvent) => {
 		e.preventDefault()
+		const form = e.currentTarget as HTMLFormElement
 
-		// no empty messages
-		if (!message) {
-			success = false
-			status = 'Do not send empty messages please.'
+		if (!message.trim()) {
+			status = { kind: 'error', text: 'Do not send empty messages please.' }
 			return
 		}
 
-		fetch(formElem.action, {
-			method: formElem.method,
-			headers: { Accept: 'application/json' },
-			body: new FormData(formElem),
-		})
-			.then(handleResponse)
-			.catch(handleError)
+		sending = true
+		status = null
+
+		try {
+			const res = await fetch(form.action, {
+				method: form.method,
+				headers: { Accept: 'application/json' },
+				body: new FormData(form),
+			})
+			if (!res.ok) throw new Error(res.statusText)
+
+			status = { kind: 'success', text: 'Thank you for the message!' }
+			message = ''
+		} catch {
+			status = { kind: 'error', text: 'Something went wrong… please try again.' }
+		} finally {
+			sending = false
+		}
 	}
-
-	// props
-
-	let formElem: HTMLFormElement
-
-	let mail: string
-	let message: string
-
-	let success: boolean = false
-	let status: string
 </script>
 
 <svelte:head>
-	<title>Contact - Leon Scherer</title>
+	<title>Contact · Leon Scherer</title>
 </svelte:head>
 
-<Page>
-	<form
-		name="contact"
-		id="container"
-		action="https://formspree.io/f/mknqadwl"
-		method="post"
-		on:submit={handleSubmit}
-		bind:this={formElem}
-	>
-		<InputField label="E-Mail" bind:value={mail} />
-		<InputField label="Message" rows={5} bind:value={message} />
+<Page
+	narrow
+	eyebrow="Contact"
+	title="Say hello"
+	intro="Questions, collaborations, cover art for a track — drop me a message and I'll get back to you."
+>
+	<form name="contact" action="https://formspree.io/f/mknqadwl" method="post" {onsubmit}>
+		<InputField label="E-Mail" name="e-mail" type="email" autocomplete="email" bind:value={mail} />
+		<InputField label="Message" name="message" rows={6} bind:value={message} />
 
-		<div style="width: 100%; text-align: right;">
-			<button style="" type="submit">Submit!</button>
+		<div class="actions">
+			{#if status}
+				<p class="status {status.kind}" role="status">{status.text}</p>
+			{/if}
+
+			<button type="submit" disabled={sending}>
+				{sending ? 'Sending…' : 'Send message'}
+			</button>
 		</div>
 	</form>
-
-	{#if status}
-		<div class="status">
-			<span>{status}</span>
-			<div class:success class="status-indicator" />
-		</div>
-	{/if}
 </Page>
 
-<style lang="scss">
-	#container {
-		font-size: 1.2rem;
-		max-width: 500px;
-		min-width: 50%;
-		margin: auto;
-		text-align: left;
+<style>
+	form {
+		display: grid;
+		gap: 1rem;
+		padding: clamp(1.25rem, 4vw, 2rem);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 1rem;
 	}
 
 	button {
-		padding: 0.75rem 1.5rem;
+		padding: 0.8rem 1.5rem;
+		border-radius: 999px;
+		font-weight: 700;
+		color: var(--on-accent);
+		background: var(--accent);
+		box-shadow:
+			0 6px 16px -6px color-mix(in oklab, var(--accent) 70%, transparent),
+			inset 0 1px 0 rgb(255 255 255 / 0.35);
+		transition:
+			transform 150ms var(--ease-out),
+			background-color 150ms ease;
 
-		font-family: unset;
-		font-size: 1.3em;
+		&:hover {
+			background: var(--accent-hover);
+			transform: translateY(-1px);
+		}
 
-		background-color: $dark-color;
-		color: white;
+		&:active {
+			transform: translateY(0);
+		}
 
-		text-decoration-line: underline;
-		text-decoration-color: $accent-color;
-
-		border: 1px solid black;
-		border-radius: 6px;
-
-		transition: all 100ms linear;
-
-		&:hover,
-		&:focus {
-			cursor: pointer;
-			background-color: white;
-			color: $dark-color;
-			border-color: $dark-color;
+		&:disabled {
+			opacity: 0.6;
+			cursor: progress;
 		}
 	}
 
 	.status {
-		display: grid;
-		place-items: center;
+		margin: 0 auto 0 0;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.95rem;
+		font-weight: 600;
 
-		margin-top: 1rem;
-	}
-
-	.status-indicator {
-		margin-top: 1rem;
-		width: 12px;
-		height: 12px;
-
-		border-radius: 100%;
-		border: 1px solid black;
-
-		background-color: rgb(227, 55, 55);
+		&::before {
+			content: '';
+			width: 0.55rem;
+			height: 0.55rem;
+			border-radius: 999px;
+			background: currentColor;
+		}
 
 		&.success {
-			background-color: rgb(43, 152, 43);
+			color: var(--success);
+		}
+
+		&.error {
+			color: var(--danger);
 		}
 	}
 </style>

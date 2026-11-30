@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store'
-import { howlInstance } from '$lib/audio'
+import { howlInstance } from '#lib/audio.ts'
 
 function createProgressStore() {
 	// create store

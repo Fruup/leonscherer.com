@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte'
 
 	// "/" is redirected to "/music" by Netlify (see static/_redirects); this is a client-side fallback.
-	onMount(() => goto('/music', { replaceState: true }))
+	onMount(() => goto('/music', { replace: true }))
 </script>
 
 <svelte:head>

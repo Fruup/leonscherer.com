@@ -1,4 +1,4 @@
-import api from '$lib/api'
+import api from '#lib/api/index.ts'
 
 export const load = async ({ setHeaders }) => {
 	// Cache rendered pages at Netlify's edge so bots/crawlers don't hit Sanity on every request.

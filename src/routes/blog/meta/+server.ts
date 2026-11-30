@@ -1,27 +1,18 @@
-import type { BlogMeta } from '$lib/helpers/types'
-import { json, type RequestHandler } from '@sveltejs/kit'
+import type { BlogMeta } from '#lib/helpers/types.ts'
+import type { RequestHandler } from './$types'
 
-export const GET: RequestHandler = async ({}) => {
-	// get blog posts
-	const blogs = import.meta.glob('$content/blog/*.svx')
+export const GET: RequestHandler = async () => {
+	const blogs = import.meta.glob<{ metadata: Omit<BlogMeta, 'slug'> }>('/content/blog/*.svx')
 
-	const promises = Object.entries(blogs).map(async ([path, resolver]) => {
-		const start = path.lastIndexOf('/') + 1
-		const end = path.indexOf('.', 1)
-		const slug = path.slice(start, end)
-		const post: any = await resolver()
-
-		return {
-			slug,
-			...post.metadata,
-		}
-	})
-
-	const posts: BlogMeta[] = await Promise.all(promises)
-
-	const filteredPosts = posts.filter(
-		(post) => !post.release || Date.now() >= Date.parse(post.release).valueOf(),
+	const posts: BlogMeta[] = await Promise.all(
+		Object.entries(blogs).map(async ([path, resolver]) => {
+			const slug = path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('.'))
+			const { metadata } = await resolver()
+			return { slug, ...metadata }
+		}),
 	)
 
-	return json(filteredPosts)
+	const released = posts.filter((post) => !post.release || Date.now() >= Date.parse(post.release))
+
+	return Response.json(released)
 }

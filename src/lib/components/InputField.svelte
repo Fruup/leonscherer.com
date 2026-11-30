@@ -1,84 +1,93 @@
 <script lang="ts">
-	export let label: string
-	export let value: string = ''
-	export let rows: number = 1
+	import type { HTMLInputAttributes } from 'svelte/elements'
 
-	$: name = label.toLowerCase().split(' ').join('-')
+	let {
+		label,
+		name,
+		value = $bindable(''),
+		rows = 1,
+		type = 'text',
+		required = false,
+		autocomplete,
+	}: {
+		label: string
+		name: string
+		value?: string
+		rows?: number
+		type?: HTMLInputAttributes['type']
+		required?: boolean
+		autocomplete?: HTMLInputAttributes['autocomplete']
+	} = $props()
 </script>
 
-<div class="input-field" class:not-empty={!!value}>
+<div class="field">
 	{#if rows === 1}
-		<input class="input-field__input" type="text" {name} id={name} bind:value />
+		<input id={name} {name} {type} {required} {autocomplete} placeholder=" " bind:value />
 	{:else}
-		<textarea class="input-field__input" {rows} {name} id={name} bind:value />
+		<textarea id={name} {name} {rows} {required} placeholder=" " bind:value></textarea>
 	{/if}
 	<label for={name}>{label}</label>
 </div>
 
-<style lang="scss">
-	$color-neutral-700: #374151;
-	$color-neutral-500: #6b7280;
-	$color-neutral-300: #d1d5db;
-
-	.input-field {
-		--padding-v: 0.66em;
-		--padding-h: 0.5em;
-
+<style>
+	.field {
 		position: relative;
+	}
 
-		margin: 1.5em 0;
+	input,
+	textarea {
+		display: block;
+		width: 100%;
+		padding: 1.5rem 1rem 0.6rem;
 
-		input.input-field__input {
-			height: 1em;
+		background: var(--surface);
+		border: 1px solid var(--border-strong);
+		border-radius: var(--radius);
+		outline: none;
+
+		transition:
+			border-color 150ms ease,
+			box-shadow 150ms ease;
+
+		&:hover {
+			border-color: color-mix(in oklab, var(--text) 30%, transparent);
 		}
 
-		textarea.input-field__input {
-			height: auto;
+		&:focus {
+			border-color: var(--accent);
+			box-shadow: 0 0 0 4px var(--accent-soft);
 		}
+	}
 
-		.input-field__input {
-			// Needed to center label inside input element
-			box-sizing: content-box;
+	textarea {
+		resize: vertical;
+		min-height: 8rem;
+	}
 
-			// Due to "box-sizing: content-box", padding and border
-			// have to be subtracted from the width of the element.
-			width: calc(100% - 2 * var(--padding-h) - 2px);
+	label {
+		position: absolute;
+		top: 1.05rem;
+		left: 1rem;
+		color: var(--muted);
+		pointer-events: none;
+		transform-origin: left top;
+		transition:
+			translate 200ms var(--ease-out),
+			scale 200ms var(--ease-out),
+			color 150ms ease;
+	}
 
-			font-family: inherit;
-			color: currentColor;
-			outline-color: $accent-color;
+	input:focus + label,
+	input:not(:placeholder-shown) + label,
+	textarea:focus + label,
+	textarea:not(:placeholder-shown) + label {
+		translate: 0 -0.6rem;
+		scale: 0.78;
+		font-weight: 600;
+	}
 
-			font-size: 1em;
-			padding: var(--padding-v) var(--padding-h);
-
-			border: 1px solid $color-neutral-300;
-			border-radius: 6px;
-		}
-
-		label {
-			color: $color-neutral-500;
-
-			transform-origin: left;
-			cursor: text;
-
-			position: absolute;
-			top: 0;
-			left: 0;
-
-			transition-property: translate, scale, color;
-			transition-duration: 250ms;
-			transition-timing-function: ease;
-
-			translate: var(--padding-h) var(--padding-v);
-		}
-
-		.input-field__input:focus,
-		&.not-empty .input-field__input {
-			& + label {
-				color: $color-neutral-700;
-				translate: 0 -100%;
-				scale: 0.8;
-			}
-		}
+	input:focus + label,
+	textarea:focus + label {
+		color: var(--accent-text);
 	}
 </style>

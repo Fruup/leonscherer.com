@@ -1,141 +1,109 @@
 <script lang="ts">
-	export let title: string
-	export let imgUrl: string | undefined = undefined
-	export let text: string
-	export let tech: string[]
-	export let link: string | undefined = undefined
+	import IconArrowUpRight from '#lib/icons/IconArrowUpRight.svelte'
+
+	let {
+		title,
+		imgUrl,
+		text,
+		tech,
+		link,
+	}: {
+		title: string
+		imgUrl?: string
+		text: string
+		tech: string[]
+		link?: string
+	} = $props()
 </script>
 
-<!-- <a href={link} target="_blank"> -->
-<article>
-	{#if link}
-		<a href={link} target="_blank" rel="noreferrer"><h2>{title}</h2></a>
-	{:else}
-		<h2>{title}</h2>
+<article class:has-image={!!imgUrl}>
+	{#if imgUrl}
+		<img src={imgUrl} alt="" loading="lazy" />
 	{/if}
 
-	<div class="content">
-		{#if imgUrl}
-			<img src={imgUrl} alt="" width="100px" height="100%" />
-		{/if}
+	<div class="body">
+		<h2>
+			{#if link}
+				<a href={link} target="_blank" rel="noreferrer">{title} <IconArrowUpRight /></a>
+			{:else}
+				{title}
+			{/if}
+		</h2>
 
 		<p>{text}</p>
-	</div>
 
-	<div class="technologies">
-		<span>Technologies</span>
-		<div>
-			{#each tech as item}
-				<code>{item}</code>
+		<ul class="tech" aria-label="Technologies">
+			{#each tech as item (item)}
+				<li>{item}</li>
 			{/each}
-		</div>
+		</ul>
 	</div>
 </article>
 
-<!-- </a> -->
-<style lang="scss">
-	// breakpoint
-	$bp: 600px;
-
+<style>
 	article {
-		font-size: 1.2rem;
-		text-align: center;
+		display: grid;
+		gap: 1.5rem;
+		padding: clamp(1.25rem, 3vw, 1.75rem);
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-sm);
 
-		max-width: 650px;
+		&.has-image {
+			grid-template-columns: 160px 1fr;
 
-		margin: auto;
-
-		padding: 1.4rem 1.8rem;
-		border-radius: 10px;
-		box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.233);
-
-		// display: flex;
-		// flex-direction: column;
-		// gap: 1rem;
-
-		a,
-		h2 {
-			margin: auto;
-		}
-
-		p {
-			text-align: justify;
-		}
-
-		div.content {
-			height: 100%;
-			margin-bottom: 0.5rem;
-
-			flex-grow: 1;
-
-			display: flex;
-			flex-direction: row;
-			justify-content: space-between;
-
-			text-align: center;
-
-			gap: 1rem;
-
-			img {
-				margin: auto;
-				border: 1px solid rgba(0, 0, 0, 0.342);
-				border-radius: 3px;
-
-				@media screen and (max-width: $bp) {
-					margin-top: 1rem;
-				}
-			}
-
-			p {
-				flex-grow: 1;
-			}
-
-			@media screen and (max-width: $bp) {
-				flex-direction: column;
+			@media (max-width: 600px) {
+				grid-template-columns: 1fr;
 			}
 		}
+	}
 
-		span {
-			text-decoration: underline;
-			margin-top: 0.4rem;
+	img {
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: var(--radius);
+		box-shadow: var(--shadow);
+	}
 
-			font-family: monospace;
-			font-size: 1rem;
+	h2 {
+		margin: 0;
+		font-size: 1.4rem;
+		font-weight: 700;
+
+		a {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
 		}
 
-		div.technologies {
-			display: flex;
-			flex-direction: row;
-
-			div,
-			span {
-				flex-grow: 1;
-				justify-content: space-evenly;
-			}
-
-			@media screen and (max-width: $bp) {
-				flex-direction: column;
-			}
-
-			div {
-				@media screen and (max-width: $bp) {
-					margin-top: 0.75rem;
-				}
-
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.5rem;
-			}
+		:global(svg) {
+			width: 1.1rem;
+			height: 1.1rem;
 		}
+	}
 
-		code {
-			padding: 0.3rem 0.6rem;
-			border-radius: 3px;
-			background-color: white;
-			font-size: 1rem;
-			font-weight: bold;
-			box-shadow: 0 1px 1px 1px rgba(0, 0, 0, 0.1);
-			border: 1px solid grey;
+	p {
+		margin: 0.6rem 0 0;
+		color: var(--muted);
+	}
+
+	.tech {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 1.25rem 0 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			padding: 0.2rem 0.7rem;
+			border-radius: 999px;
+			font-size: 0.8125rem;
+			font-weight: 600;
+			background: var(--surface-2);
+			border: 1px solid var(--border);
 		}
 	}
 </style>
