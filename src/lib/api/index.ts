@@ -10,7 +10,7 @@ const client = createClient({
 	projectId: CONTENT_PROJECT_ID,
 	dataset: import.meta.env.PROD ? 'production' : 'develop',
 	perspective: import.meta.env.PROD ? 'published' : 'raw',
-	useCdn: false,
+	useCdn: import.meta.env.PROD,
 	token: CONTENT_API_TOKEN,
 	apiVersion: '2023-08-14',
 })
