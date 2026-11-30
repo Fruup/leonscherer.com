@@ -34,5 +34,6 @@
 		"@portabletext/to-html": "^2.0.0",
 		"@sanity/client": "^6.4.6",
 		"@sveltejs/adapter-netlify": "^2.0.8"
-	}
+	},
+	"packageManager": "pnpm@8.15.9"
 }
