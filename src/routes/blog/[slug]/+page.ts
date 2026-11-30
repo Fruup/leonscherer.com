@@ -1,24 +1,23 @@
-import type { BlogMeta } from '$lib/helpers/types'
+import type { BlogMeta } from '#lib/helpers/types.ts'
 import { error } from '@sveltejs/kit'
-import type { SvelteComponent } from 'svelte'
+import type { Component } from 'svelte'
 import type { PageLoad } from './$types'
 
-interface BlogGlob {
-	default: typeof SvelteComponent
+interface BlogModule {
+	default: Component
 	metadata: Omit<BlogMeta, 'slug'>
 }
 
 export const load: PageLoad = async ({ params }) => {
-	const posts = import.meta.glob<BlogGlob>('$content/blog/*.svx')
-	const match = Object.keys(posts).find((filename) => filename.includes(params.slug))
+	const posts = import.meta.glob<BlogModule>('/content/blog/*.svx')
+	const match = Object.keys(posts).find((filename) => filename.endsWith(`/${params.slug}.svx`))
 
-	if (!match) throw error(404)
+	if (!match) error(404, 'Not found')
 
 	const post = await posts[match]()
 
-	if (post.metadata.release) {
-		const release = Date.parse(post.metadata.release)
-		if (Date.now() < release.valueOf()) throw error(404)
+	if (post.metadata.release && Date.now() < Date.parse(post.metadata.release)) {
+		error(404, 'Not found')
 	}
 
 	return {
@@ -26,5 +25,3 @@ export const load: PageLoad = async ({ params }) => {
 		metadata: post.metadata,
 	}
 }
-
-// export const prerender = true

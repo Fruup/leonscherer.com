@@ -1,13 +1,18 @@
 <!-- from https://codepen.io/rachelmcgrane/pen/VexWdX -->
 <script lang="ts">
-	import { audioStore } from '$lib/audio'
+	import { audioStore } from '#lib/audio.ts'
 
-	$: playState = $audioStore.playing ? 'running' : 'paused'
+	const playState = $derived($audioStore.playing ? 'running' : 'paused')
 </script>
 
 <div class="icon-audio-playing" style:--play-state={playState}>
-	<svg id="wave" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 38.05">
-		<title>Audio Wave</title>
+	<svg
+		aria-hidden="true"
+		id="wave"
+		data-name="Layer 1"
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 50 38.05"
+	>
 		<path
 			id="Line_1"
 			data-name="Line 1"
@@ -56,7 +61,7 @@
 	</svg>
 </div>
 
-<style lang="scss">
+<style>
 	.icon-audio-playing {
 		display: flex;
 		align-items: center;
@@ -65,33 +70,56 @@
 	}
 
 	#wave {
-		height: 70px;
-		width: 70px;
-		fill: #fff;
+		width: 100%;
+		height: 100%;
+		fill: currentColor;
 	}
 
-	@for $i from 1 through 9 {
-		#Line_#{$i} {
-			animation: pulse 1s infinite;
-			animation-delay: $i * 0.15s;
-			animation-play-state: var(--play-state);
-		}
+	path {
+		transform-origin: 50% 50%;
+		animation: pulse 1s infinite;
+		animation-play-state: var(--play-state);
+	}
+
+	path:nth-of-type(1) {
+		animation-delay: 0.15s;
+	}
+
+	path:nth-of-type(2) {
+		animation-delay: 0.3s;
+	}
+
+	path:nth-of-type(3) {
+		animation-delay: 0.45s;
+	}
+
+	path:nth-of-type(4) {
+		animation-delay: 0.6s;
+	}
+
+	path:nth-of-type(5) {
+		animation-delay: 0.75s;
+	}
+
+	path:nth-of-type(6) {
+		animation-delay: 0.9s;
+	}
+
+	path:nth-of-type(7) {
+		animation-delay: 1.05s;
+	}
+
+	path:nth-of-type(8) {
+		animation-delay: 1.2s;
+	}
+
+	path:nth-of-type(9) {
+		animation-delay: 1.35s;
 	}
 
 	@keyframes pulse {
-		0% {
-			transform: scaleY(1);
-			transform-origin: 50% 50%;
-		}
-
 		50% {
-			transform: scaleY(0.7);
-			transform-origin: 50% 50%;
-		}
-
-		100% {
-			transform: scaleY(1);
-			transform-origin: 50% 50%;
+			transform: scaleY(0.5);
 		}
 	}
 </style>

@@ -1,7 +1,7 @@
-import { browser } from '$app/environment'
+import { browser } from '$app/env'
 import { Howl } from 'howler'
 import { writable } from 'svelte/store'
-import type { Track } from './api/types'
+import type { Track } from './api/types/index.ts'
 
 // --------------------------------------------------------------------
 // store

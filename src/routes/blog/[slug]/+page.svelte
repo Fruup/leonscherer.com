@@ -1,10 +1,5 @@
 <script lang="ts">
-	import type { PageData } from './$types'
-
-	export let data: PageData
-	const { component } = data
+	let { data } = $props()
 </script>
 
-{#if component}
-	<svelte:component this={component} />
-{/if}
+<data.component />

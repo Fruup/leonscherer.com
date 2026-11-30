@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Page from '$lib/components/Page.svelte'
-	import PortfolioCard from '$lib/components/PortfolioCard.svelte'
+	import Page from '#lib/components/Page.svelte'
+	import PortfolioCard from '#lib/components/PortfolioCard.svelte'
 
 	const portfolio = [
 		{
@@ -40,26 +40,20 @@
 </script>
 
 <svelte:head>
-	<title>Portfolio - Leon Scherer</title>
+	<title>Portfolio · Leon Scherer</title>
 </svelte:head>
 
-<Page>
-	{#each portfolio as card, i}
-		<PortfolioCard {...card} />
-
-		{#if i !== portfolio.length - 1}
-			<hr />
-		{/if}
-	{/each}
+<Page eyebrow="Work" title="Portfolio" intro="A few things I've built.">
+	<div class="cards">
+		{#each portfolio as card (card.title)}
+			<PortfolioCard {...card} />
+		{/each}
+	</div>
 </Page>
 
-<style lang="scss">
-	hr {
-		margin: 1rem auto;
-		max-width: 50%;
-
-		height: 1px;
-		border: none;
-		background-color: black;
+<style>
+	.cards {
+		display: grid;
+		gap: 1.25rem;
 	}
 </style>

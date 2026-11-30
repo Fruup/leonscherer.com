@@ -1,6 +1,6 @@
-import { CONTENT_API_TOKEN, CONTENT_PROJECT_ID } from '$env/static/private'
+import { CONTENT_API_TOKEN, CONTENT_PROJECT_ID } from '$app/env/private'
 import { createClient } from '@sanity/client'
-import type { Track, BlogPost, BlogPosts } from './types'
+import type { Track, BlogPost, BlogPosts } from './types/index.ts'
 
 import blogPostsQuery from './queries/blogPosts.groq?raw'
 import blogPostQuery from './queries/blogPost.groq?raw'

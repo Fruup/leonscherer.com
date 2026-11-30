@@ -1,232 +1,192 @@
 <script lang="ts">
-	import { audioStore, getCurrentTrack } from '$lib/audio'
-	import { fade } from 'svelte/transition'
-	import PlaybackSlider from '$lib/components/PlaybackSlider.svelte'
+	import { audioStore, getCurrentTrack } from '#lib/audio.ts'
+	import IconChevron from '#lib/icons/IconChevron.svelte'
 	import { onMount } from 'svelte'
+	import { slide } from 'svelte/transition'
 	import PlaybackButton from './PlaybackButton.svelte'
-	import IconPlay from '$lib/icons/IconPlay.svelte'
-	import arrowUp from '$lib/assets/arrow-up.svg'
-	import type { Track } from '$lib/api/types'
+	import PlaybackSlider from './PlaybackSlider.svelte'
 
-	// functions
+	let ready = $state(false)
+	let expanded = $state(false)
+
+	const currentTrack = $derived(getCurrentTrack($audioStore))
+
 	onMount(() => {
-		setTimeout(() => {
-			ready = true
-			hidden = false
-		}, 500)
-
-		// subscribe and clean up after
-		return audioStore.subscribe((s) => {
-			if (s.playing && !s.wasPlaying) hidden = false
-			currentTrack = getCurrentTrack(s)
-		})
+		const timeout = setTimeout(() => (ready = true), 400)
+		return () => clearTimeout(timeout)
 	})
 
-	// props
-	export let ready = false
-	export let hidden = true
-
-	export let currentTrack: Partial<Track> | undefined = undefined
-
-	// computed
-	$: showCoverArtist = currentTrack?.coverArtist && currentTrack?.coverArtist?.url
+	// expand the player as soon as playback starts
+	$effect(() => {
+		if ($audioStore.playing && !$audioStore.wasPlaying) expanded = true
+	})
 </script>
 
-<footer
-	on:mouseenter={() => hidden && (hidden = false)}
-	on:click={() => hidden && (hidden = false)}
-	on:keydown|self={() => hidden && (hidden = false)}
-	class:hidden
-	class:ready
->
-	{#if ready}
-		<div class="content" transition:fade>
+{#if currentTrack}
+	<aside class="player" class:ready class:expanded aria-label="Audio player">
+		<div class="row">
+			<img
+				class="cover"
+				src={`${currentTrack.coverUrl}?w=128&h=128&fit=crop`}
+				alt=""
+				width="56"
+				height="56"
+			/>
+
+			<div class="meta">
+				<span class="title">{currentTrack.title}</span>
+				{#if currentTrack.coverArtist?.url}
+					<span class="credit">
+						Cover art by
+						<a href={currentTrack.coverArtist.url} target="_blank" rel="noreferrer">
+							{currentTrack.coverArtist.name}
+						</a>
+					</span>
+				{:else}
+					<span class="credit">Leon Scherer</span>
+				{/if}
+			</div>
+
+			<PlaybackButton size={expanded ? 48 : 40} />
+
 			<button
-				class="show-hide"
-				on:click={(e) => {
-					e.stopPropagation()
-					hidden = !hidden
-				}}
+				class="toggle"
+				aria-label={expanded ? 'Collapse player' : 'Expand player'}
+				aria-expanded={expanded}
+				onclick={() => (expanded = !expanded)}
 			>
-				<img class="arrow" class:hidden src={arrowUp} alt="X" />
+				<IconChevron />
 			</button>
-
-			{#if hidden}
-				<!-- hidden -->
-
-				<div class="hidden-container" in:fade={{ delay: 800 }} out:fade={{ duration: 100 }}>
-					<div class="icon-container center-content">
-						<IconPlay width="16px" fill="#666" />
-					</div>
-
-					{#if currentTrack}
-						<div style="margin-left: 1rem;" class="center-content">
-							<span class="title">{currentTrack.title}</span>
-						</div>
-					{/if}
-				</div>
-			{:else}
-				<!-- not hidden -->
-
-				<div class="container center-content" transition:fade>
-					<div class="center-content">
-						<PlaybackButton />
-					</div>
-
-					<div class="progress-and-meta">
-						{#if currentTrack}
-							<div style="width: 100%;">
-								<div class="meta">
-									<span class="title">
-										{currentTrack.title}
-									</span>
-									{#if showCoverArtist}
-										<span class="artist">
-											<i>
-												Cover art by <a
-													href={currentTrack.coverArtist?.url}
-													target="_blank"
-													rel="noreferrer"
-												>
-													{currentTrack.coverArtist?.name}
-												</a>
-											</i>
-										</span>
-									{/if}
-								</div>
-
-								<PlaybackSlider />
-							</div>
-						{/if}
-					</div>
-				</div>
-			{/if}
 		</div>
-	{/if}
-</footer>
 
-<style lang="scss">
-	// variables
-	$bp: 500px;
+		{#if expanded}
+			<div class="progress" transition:slide={{ duration: 250 }}>
+				<PlaybackSlider />
+			</div>
+		{/if}
+	</aside>
+{/if}
 
-	footer {
-		--player-max-width: 600px;
-		--hide-duration: 300ms;
-	}
-
-	.hidden-container {
-		position: absolute;
-		top: 0;
+<style>
+	.player {
+		view-transition-name: player;
+		position: fixed;
+		z-index: 90;
 		left: 50%;
+		bottom: max(0.75rem, env(safe-area-inset-bottom));
 
-		transform: translateX(-50%);
+		width: min(420px, calc(100% - 1.5rem));
+		padding: 0.5rem;
 
-		max-width: var(--player-max-width);
-		height: $hidden-player-height;
+		color: var(--text);
+		background: var(--surface-glass);
+		backdrop-filter: saturate(180%) blur(20px);
+		-webkit-backdrop-filter: saturate(180%) blur(20px);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-lg);
+
+		opacity: 0;
+		translate: -50% 120%;
+		transition:
+			translate 500ms var(--ease-out),
+			opacity 300ms ease,
+			width 350ms var(--ease-out),
+			padding 350ms var(--ease-out);
+
+		&.ready {
+			opacity: 1;
+			translate: -50% 0;
+		}
+
+		&.expanded {
+			width: min(640px, calc(100% - 1.5rem));
+			padding: 0.75rem 0.75rem 0.5rem;
+		}
+	}
+
+	.row {
 		display: flex;
+		align-items: center;
+		gap: 0.75rem;
 	}
 
-	div.content {
-		width: 100%;
-		max-width: var(--player-max-width);
+	.cover {
+		flex: none;
+		width: 40px;
+		height: 40px;
+		object-fit: cover;
+		border-radius: 10px;
+		background: var(--surface-2);
+		box-shadow: var(--shadow-sm);
+		transition:
+			width 350ms var(--ease-out),
+			height 350ms var(--ease-out);
+
+		.expanded & {
+			width: 56px;
+			height: 56px;
+		}
 	}
 
-	footer {
-		z-index: 1000;
+	.meta {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		line-height: 1.3;
+	}
 
-		color: white;
+	.title {
+		font-weight: 700;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 
+	.credit {
+		font-size: 0.8125rem;
+		color: var(--muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+
+		a {
+			color: inherit;
+			text-decoration-thickness: 1px;
+
+			&:hover {
+				color: var(--accent-text);
+			}
+		}
+	}
+
+	.toggle {
+		flex: none;
 		display: grid;
 		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 999px;
+		color: var(--muted);
 
-		width: 100vw;
-		height: $footer-height;
-
-		border-top: 1px solid white;
-
-		background: $dark-color;
-
-		position: fixed;
-		bottom: 0;
-
-		transform: translateX(0);
-		transition: transform var(--hide-duration) cubic-bezier(0.15, 0.57, 0.35, 0.95);
-
-		div.container {
-			box-sizing: border-box;
-			border: 0 solid transparent;
-			border-width: 0 1rem 0 1rem;
-
-			display: flex;
-			gap: 0.5rem;
+		:global(svg) {
+			width: 1.1rem;
+			height: 1.1rem;
+			transition: rotate 300ms var(--ease-out);
 		}
 
-		button,
-		&.hidden {
-			cursor: pointer;
+		&:hover {
+			color: var(--text);
+			background: var(--surface-2);
 		}
 
-		button.show-hide {
-			--margin: 3px;
-			--size: calc($hidden-player-height - 2 * var(--margin));
-
-			position: absolute;
-			top: var(--margin);
-			right: var(--margin);
-
-			width: var(--size);
-			height: var(--size);
-
-			display: grid;
-			place-items: center;
-
-			background: rgb(105, 105, 105);
-			border: none;
-			box-shadow: 0 2px 2px rgba(0, 0, 0, 0.267);
-			border-radius: 999px;
-
-			img.arrow {
-				transition: transform var(--hide-duration) ease-out;
-				transform: rotateZ(-180deg);
-
-				&.hidden {
-					transform: rotateZ(0deg);
-				}
-			}
+		.expanded & :global(svg) {
+			rotate: 180deg;
 		}
+	}
 
-		div.progress-and-meta {
-			width: 100%;
-
-			div.meta {
-				display: flex;
-				justify-content: space-between;
-				flex-wrap: wrap;
-
-				@media screen and (max-width: $bp) {
-					flex-direction: column;
-				}
-
-				span {
-					margin: auto 0.5rem;
-				}
-
-				a {
-					color: white;
-
-					&:hover {
-						color: $accent-color;
-					}
-				}
-			}
-		}
-
-		&.hidden {
-			transform: translateY(calc(100% - $hidden-player-height));
-		}
-
-		&:not(.ready) {
-			transform: translateY(100%);
-		}
+	.progress {
+		padding: 0.5rem 0.25rem 0;
 	}
 </style>

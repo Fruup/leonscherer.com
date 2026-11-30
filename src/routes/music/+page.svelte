@@ -1,62 +1,47 @@
 <script lang="ts">
-	import Page from '$lib/components/Page.svelte'
-	import Track from '$lib/components/Track.svelte'
-	import { audioStore } from '$lib/audio'
-	import { fly, type FlyParams } from 'svelte/transition'
-	import { browser } from '$app/environment'
-	import { onMount } from 'svelte'
-
-	const computeTransitionArgs = (index: number): FlyParams => ({
-		duration: 200,
-		delay: (index * 1000) / $audioStore.tracks.length,
-		y: 20,
-	})
-
-	let mounted = false
-
-	onMount(() => {
-		mounted = true
-	})
+	import { audioStore } from '#lib/audio.ts'
+	import Page from '#lib/components/Page.svelte'
+	import Track from '#lib/components/Track.svelte'
 </script>
 
 <svelte:head>
-	<title>Music - Leon Scherer</title>
+	<title>Music · Leon Scherer</title>
+	<meta name="description" content="Original music by Leon Scherer." />
 </svelte:head>
 
-<Page>
-	<div class="track-list">
-		{#each $audioStore.tracks as track, i}
-			<!-- This is necessary for the transition to play on intro. -->
-			{#if !browser || mounted}
-				<article in:fly={computeTransitionArgs(i)}>
-					<Track {track} />
-				</article>
-			{/if}
+<Page
+	eyebrow="Listen"
+	title="Music"
+	intro="Pieces I've written over the last couple of years. Pick a cover to start listening — the music keeps playing while you browse the rest of the site."
+>
+	<ul class="grid">
+		{#each $audioStore.tracks as track, i (track.id)}
+			<li style:--i={i}>
+				<Track {track} />
+			</li>
 		{/each}
-	</div>
+	</ul>
 </Page>
 
-<style lang="scss">
-	.track-list {
-		margin: auto;
-		text-align: center;
-
-		display: flex;
-		gap: 0.15rem;
-		flex-wrap: wrap;
-
-		margin-bottom: 1.5rem;
+<style>
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(170px, 40vw), 1fr));
+		gap: clamp(1rem, 3vw, 1.75rem);
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 
-	article {
-		max-width: 256px;
+	li {
+		animation: rise 500ms var(--ease-out) both;
+		animation-delay: calc(min(var(--i), 12) * 45ms);
+	}
 
-		flex-basis: 12rem;
-		flex-shrink: 1;
-		flex-grow: 1;
-
-		@media screen and (max-width: 786px) {
-			flex-basis: 9rem;
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
 		}
 	}
 </style>
